@@ -1,75 +1,97 @@
-# React + TypeScript + Vite
+# Design System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Небольшая дизайн-система на React + TypeScript + Vanilla Extract: кнопка, календарь,
+светлая/тёмная тема, токены и три локали (`ru-RU`, `en-US`, `ar-EG`).
 
-Currently, two official plugins are available:
+## Стек
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + TypeScript
+- Vite 8 + Vanilla Extract
+- Vitest + React Testing Library + jsdom + `@testing-library/user-event`
+- Storybook 11 (`@storybook/react-vite`) + Docs + a11y
 
-## React Compiler
+## Требования
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js 20.19+ или 22.12+ (требование Vite 8)
+- npm
 
-## Expanding the ESLint configuration
+## Установка
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Скрипты
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Команда | Что делает |
+| --- | --- |
+| `npm run dev` | Запускает приложение на `http://localhost:5173` |
+| `npm test` | Запускает все тесты один раз (`vitest run`) |
+| `npm run test:watch` | Запускает Vitest в watch-режиме |
+| `npm run storybook` | Открывает Storybook на `http://localhost:6006` |
+| `npm run build-storybook` | Собирает статический Storybook в `storybook-static` |
+| `npm run build` | Проверяет типы и собирает production-бандл |
+| `npm run lint` | Запускает ESLint |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Тесты
 
+Все тесты лежат рядом с компонентами:
+
+- `src/components/Calendar/buildMonthWeeks.test.ts` — юнит-тесты функции
+  `buildMonthWeeks`: обычный февраль, високосный февраль, месяц с пустыми
+  ячейками в первой строке.
+- `src/components/Button/Button.test.tsx` — клик по кнопке вызывает `onClick`,
+  клик по `disabled`-кнопке — нет.
+- `src/components/Calendar/Calendar.test.tsx` — старт в ноябре 2026, переход
+  на декабрь, выбор 15-го числа и проверка даты в `onValueChange`.
+
+Запуск:
+
+```bash
+npm test
+```
+
+Конфигурация Vitest находится в `vitest.config.ts`, окружение — `jsdom`,
+общий setup — `src/test/setup.ts`.
+
+## Storybook
+
+```bash
+npm run storybook
+```
+
+Storybook откроется на `http://localhost:6006`.
+
+Где искать примеры:
+
+- **Components / Button** — `src/components/Button/Button.stories.tsx`
+- **Components / Calendar** — `src/components/Calendar/Calendar.stories.tsx`
+
+У обеих историй есть вкладка **Docs** (Autodocs): короткое описание, таблица
+основных пропсов и готовый пример использования.
+
+Что можно попробовать:
+
+- **Button**: в панели Controls меняйте `variant` (`fill`, `outline`, `text`),
+  `size` (`s`, `m`, `l`) и `disabled`. Клик по кнопке появится во вкладке
+  **Actions**.
+- **Calendar**: листайте месяцы, выбирайте дни и смотрите выбранную дату под
+  календарём. Вызовы `onValueChange` и `onMonthChange` видны в **Actions**.
+- На верхней панели Storybook есть переключатели **Тема** (светлая/тёмная) и
+  **Язык** (`Русский`, `English`, `العربية`). Они подключены через декораторы
+  `ThemeProvider` и `LocaleContext.Provider` в `.storybook/preview.tsx`.
+- Вкладка **Accessibility** появляется благодаря `@storybook/addon-a11y`.
+
+## Структура
+
+```text
+.storybook/                 конфигурация Storybook и декораторы
+src/
+  components/
+    Button/                 Button, стили, тесты, stories
+    Calendar/               Calendar, сетка месяца, локали, тесты, stories
+  test/setup.ts             настройка Testing Library и jest-dom
+  theme/                    токены, глобальные темы, ThemeProvider
+  App.tsx                   демонстрационная страница
+vitest.config.ts            конфигурация Vitest
 ```

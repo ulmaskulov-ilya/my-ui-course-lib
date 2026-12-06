@@ -7,8 +7,21 @@ import {
 } from 'react';
 
 import { Button } from '../Button';
+import { buildMonthWeeks } from './buildMonthWeeks.ts';
 import * as styles from './Calendar.css.ts';
 import type { CalendarProps } from './Calendar.types.ts';
+import {
+  addDays,
+  addMonths,
+  clampDateToMonth,
+  isSameDay,
+  isSameMonth,
+  shiftMonth,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+  toDateKey,
+} from './dateUtils.ts';
 import {
   formatDateLabel,
   formatDayNumber,
@@ -17,84 +30,6 @@ import {
   formatWeekdayLabel,
   useLocale,
 } from './locale.ts';
-
-const startOfDay = (date: Date): Date =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate());
-
-const startOfMonth = (date: Date): Date =>
-  new Date(date.getFullYear(), date.getMonth(), 1);
-
-const isSameDay = (first: Date, second: Date): boolean =>
-  first.getFullYear() === second.getFullYear() &&
-  first.getMonth() === second.getMonth() &&
-  first.getDate() === second.getDate();
-
-const isSameMonth = (first: Date, second: Date): boolean =>
-  first.getFullYear() === second.getFullYear() &&
-  first.getMonth() === second.getMonth();
-
-const addDays = (date: Date, amount: number): Date =>
-  new Date(date.getFullYear(), date.getMonth(), date.getDate() + amount);
-
-const addMonths = (date: Date, amount: number): Date =>
-  new Date(date.getFullYear(), date.getMonth() + amount, 1);
-
-const daysInMonth = (date: Date): number =>
-  new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-
-const shiftMonth = (date: Date, amount: number): Date => {
-  const targetMonth = addMonths(date, amount);
-
-  return new Date(
-    targetMonth.getFullYear(),
-    targetMonth.getMonth(),
-    Math.min(date.getDate(), daysInMonth(targetMonth)),
-  );
-};
-
-const clampDateToMonth = (date: Date, month: Date): Date =>
-  new Date(
-    month.getFullYear(),
-    month.getMonth(),
-    Math.min(date.getDate(), daysInMonth(month)),
-  );
-
-const startOfWeek = (date: Date, weekStartsOn: number): Date => {
-  const offset = (date.getDay() - weekStartsOn + 7) % 7;
-
-  return addDays(date, -offset);
-};
-
-const toDateKey = (date: Date): string =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
-    date.getDate(),
-  ).padStart(2, '0')}`;
-
-function buildMonthWeeks(month: Date, weekStartsOn: number): Array<Array<Date | null>> {
-  const firstDay = startOfMonth(month);
-  const offset = (firstDay.getDay() - weekStartsOn + 7) % 7;
-  const totalDays = daysInMonth(month);
-  const cellsCount = Math.ceil((offset + totalDays) / 7) * 7;
-  const cells: Array<Date | null> = [];
-
-  for (let index = 0; index < cellsCount; index += 1) {
-    const dayNumber = index - offset + 1;
-
-    cells.push(
-      dayNumber >= 1 && dayNumber <= totalDays
-        ? new Date(month.getFullYear(), month.getMonth(), dayNumber)
-        : null,
-    );
-  }
-
-  const weeks: Array<Array<Date | null>> = [];
-
-  for (let index = 0; index < cells.length; index += 7) {
-    weeks.push(cells.slice(index, index + 7));
-  }
-
-  return weeks;
-}
 
 function ChevronIcon({ next = false }: { next?: boolean }) {
   const className = [styles.chevron, next ? styles.chevronNext : undefined]

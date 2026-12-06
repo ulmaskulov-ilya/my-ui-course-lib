@@ -1,5 +1,7 @@
 export { Calendar } from './Calendar';
 export type { CalendarProps } from './Calendar.types';
+export { buildMonthWeeks } from './buildMonthWeeks';
+export type { MonthCell, MonthWeek } from './buildMonthWeeks';
 export {
   LocaleContext,
   useLocale,
