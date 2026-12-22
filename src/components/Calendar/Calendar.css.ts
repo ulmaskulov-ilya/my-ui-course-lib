@@ -50,6 +50,12 @@ export const navButton = style({
       outline: `${vars.calendarFocusRingWidth} solid ${vars.calendarFocusRing}`,
       outlineOffset: vars.calendarFocusRingOffset,
     },
+    '&:disabled': {
+      background: 'transparent',
+      cursor: 'not-allowed',
+      color: vars.calendarDisabled,
+      borderColor: vars.calendarDisabled,
+    },
   },
 });
 

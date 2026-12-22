@@ -6,6 +6,10 @@ export const defaultTokens = {
 
   buttonBorderRadius: '10px',
   buttonGap: '8px',
+  buttonDisabledOpacity: '0.4',
+  buttonFocusRingColor: "#3B82F6",
+  buttonFocusRingWidth: "2px",
+  buttonFocusRingOffset: "2px",
 
   buttonSmallHeight: '36px',
   buttonSmallPadding: '0 16px',
@@ -124,6 +128,7 @@ export type ThemeTokens = typeof defaultTokens;
 export const vars = createGlobalTheme(':root', defaultTokens);
 
 const darkOverrides: Partial<ThemeTokens> = {
+  buttonFocusRingColor: "#93C5FD",
   buttonFillBg: '#fafafa',
   buttonFillColor: '#18181b',
   buttonFillBgHover: '#e4e4e7',

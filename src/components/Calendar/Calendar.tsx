@@ -132,6 +132,21 @@ export function Calendar({
     return isDateDisabled?.(startOfDay(date)) ?? false;
   };
 
+  const hasEnabledDateInMonth = (targetMonth: Date): boolean => {
+    const monthStart = startOfMonth(targetMonth);
+    const monthEnd = addMonths(monthStart, 1);
+
+    if (minTimestamp !== null && monthEnd.getTime() - 1 < minTimestamp) {
+      return false;
+    }
+    if (maxTimestamp !== null && monthStart.getTime() > maxTimestamp) {
+      return false;
+    }
+
+    const found = findEnabledDate(monthStart, (date) => addDays(date, 1));
+    return found !== null && found.getTime() < monthEnd.getTime();
+  };
+
   const findEnabledDate = (
     start: Date,
     step: (date: Date) => Date,
@@ -161,6 +176,11 @@ export function Calendar({
 
   const navigateMonth = (delta: number) => {
     const nextMonth = addMonths(shownMonth, delta);
+
+    if (!hasEnabledDateInMonth(nextMonth)) {
+      return;
+    }
+
     const baseDate = isSameMonth(focusedDate, shownMonth)
       ? focusedDate
       : startOfMonth(shownMonth);
@@ -261,8 +281,13 @@ export function Calendar({
 
   const handleToday = () => {
     const currentDate = startOfDay(new Date());
+    const currentMonth = startOfMonth(currentDate);
 
-    setMonth(startOfMonth(currentDate));
+    if (!hasEnabledDateInMonth(currentMonth)) {
+      return;
+    }
+
+    setMonth(currentMonth);
     setFocusedDate(currentDate);
 
     if (!isDisabled(currentDate)) {
@@ -324,6 +349,7 @@ export function Calendar({
           className={styles.navButton}
           aria-label={messages.calendar.prevMonth}
           onClick={() => navigateMonth(-1)}
+          disabled={!hasEnabledDateInMonth(addMonths(shownMonth, -1))}
         >
           <ChevronIcon />
         </button>
@@ -337,6 +363,7 @@ export function Calendar({
           className={styles.navButton}
           aria-label={messages.calendar.nextMonth}
           onClick={() => navigateMonth(1)}
+          disabled={!hasEnabledDateInMonth(addMonths(shownMonth, 1))}
         >
           <ChevronIcon next />
         </button>
@@ -432,6 +459,7 @@ export function Calendar({
           size="s"
           icon={<CalendarIcon />}
           onClick={handleToday}
+          disabled={!hasEnabledDateInMonth(startOfMonth(today))}
         >
           {messages.calendar.today}
         </Button>
