@@ -17,8 +17,12 @@ export const button = style({
   boxSizing: "border-box",
   selectors: {
     '&:disabled, &[aria-disabled="true"]': {
-      opacity: 0.4,
+      opacity: vars.buttonDisabledOpacity,
       cursor: "not-allowed",
+    },
+    '&:focus-visible': {
+      outline: `${vars.buttonFocusRingWidth} solid ${vars.buttonFocusRingColor}`,
+      outlineOffset: vars.buttonFocusRingOffset,
     }
   }
 })
